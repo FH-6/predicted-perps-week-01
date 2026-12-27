@@ -89,6 +89,18 @@ def tick(api, histories, tags):
         positions[symbol] = qty
 
     mids = request_json("https://api.hyperliquid.xyz/info", {"type": "allMids"})
+    for symbol in SYMBOLS:
+        try:
+            positive(mids[symbol.split("-")[0]])
+        except (KeyError, TypeError, ValueError, ArithmeticError):
+            continue
+        break
+    else:
+        for symbol in SYMBOLS:
+            histories[symbol].clear()
+        log("No usable mids; skipping tick")
+        return
+
     orders = []
     for symbol in SYMBOLS:
         coin = symbol.split("-")[0]
